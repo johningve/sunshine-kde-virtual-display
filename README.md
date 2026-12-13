@@ -133,8 +133,8 @@ cp scripts/display-backend.sh scripts/sunshine-start.sh \
 chmod +x ~/.local/bin/sunshine-start.sh ~/.local/bin/sunshine-connect.sh \
          ~/.local/bin/sunshine-disconnect.sh ~/.local/bin/sunshine-after-sleep.sh
 
-# 3. Launch on login
-cp autostart/sunshine-headless.desktop ~/.config/autostart/
+# 3. Launch on login (substitute your home into the Exec line)
+sed "s|__HOME__|$HOME|g" autostart/sunshine-headless.desktop > ~/.config/autostart/sunshine-headless.desktop
 ```
 
 ## Scripts

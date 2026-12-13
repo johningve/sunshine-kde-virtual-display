@@ -61,9 +61,9 @@ if systemctl is-active --quiet ufw; then
     LAN="$(ip route | awk '/proto kernel/ && /src/ {print $1; exit}')"
     if [ -n "$LAN" ]; then
         info "Removing Sunshine ports from UFW"
-        sudo -A ufw delete allow from "$LAN" to any port 47984:48010 proto tcp comment 'Sunshine TCP' 2>/dev/null || true
-        sudo -A ufw delete allow from "$LAN" to any port 47998:48010 proto udp comment 'Sunshine UDP' 2>/dev/null || true
-        sudo -A ufw delete allow from "$LAN" to any port 5353 proto udp comment 'mDNS discovery' 2>/dev/null || true
+        sudo ufw delete allow from "$LAN" to any port 47984:48010 proto tcp comment 'Sunshine TCP' 2>/dev/null || true
+        sudo ufw delete allow from "$LAN" to any port 47998:48010 proto udp comment 'Sunshine UDP' 2>/dev/null || true
+        sudo ufw delete allow from "$LAN" to any port 5353 proto udp comment 'mDNS discovery' 2>/dev/null || true
     else
         warn "Could not detect LAN CIDR — remove the 'Sunshine' UFW rules manually"
     fi
@@ -71,9 +71,9 @@ fi
 
 # --- 5. Remove the post-resume systemd unit --------------------------------------
 info "Removing post-resume unit"
-sudo -A systemctl disable --now sunshine-after-sleep.service 2>/dev/null || true
-sudo -A rm -f /etc/systemd/system/sunshine-after-sleep.service
-sudo -A systemctl daemon-reload
+sudo systemctl disable --now sunshine-after-sleep.service 2>/dev/null || true
+sudo rm -f /etc/systemd/system/sunshine-after-sleep.service
+sudo systemctl daemon-reload
 
 # --- 6. Re-enable the packaged Sunshine service (install.sh disabled it) -------
 systemctl --user enable --now app-dev.lizardbyte.app.Sunshine.service 2>/dev/null \

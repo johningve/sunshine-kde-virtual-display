@@ -19,7 +19,10 @@ chmod +x ~/.local/bin/{display-backend,sunshine-start,sunshine-connect,sunshine-
 
 info "Installing autostart entry"
 mkdir -p ~/.config/autostart
-cp "$DIR"/autostart/sunshine-headless.desktop ~/.config/autostart/
+# Substitute the absolute home path: the systemd autostart generator does not
+# reliably expand $HOME in the Exec line, so the repo file uses a placeholder.
+sed "s|__HOME__|$HOME|g" "$DIR"/autostart/sunshine-headless.desktop \
+    > ~/.config/autostart/sunshine-headless.desktop
 
 mkdir -p ~/.config/sunshine
 CONF=~/.config/sunshine/sunshine.conf
@@ -44,17 +47,17 @@ if systemctl is-active --quiet ufw; then
     if [ -z "$LAN" ]; then
         warn "Could not detect LAN CIDR — skipping UFW rules (open them manually)"
     else
-        sudo -A ufw allow from "$LAN" to any port 47984:48010 proto tcp comment 'Sunshine TCP'
-        sudo -A ufw allow from "$LAN" to any port 47998:48010 proto udp comment 'Sunshine UDP'
-        sudo -A ufw allow from "$LAN" to any port 5353 proto udp comment 'mDNS discovery'
+        sudo ufw allow from "$LAN" to any port 47984:48010 proto tcp comment 'Sunshine TCP'
+        sudo ufw allow from "$LAN" to any port 47998:48010 proto udp comment 'Sunshine UDP'
+        sudo ufw allow from "$LAN" to any port 5353 proto udp comment 'mDNS discovery'
     fi
 fi
 
 info "Installing post-resume unit"
 sed "s/__USER__/$USER/g; s/__UID__/$(id -u)/g" "$DIR"/scripts/sunshine-after-sleep.service \
-  | sudo -A tee /etc/systemd/system/sunshine-after-sleep.service >/dev/null
-sudo -A systemctl daemon-reload
-sudo -A systemctl enable sunshine-after-sleep.service
+  | sudo tee /etc/systemd/system/sunshine-after-sleep.service >/dev/null
+sudo systemctl daemon-reload
+sudo systemctl enable sunshine-after-sleep.service
 
 # Disable the upstream packaged service so it doesn't grab the ports.
 systemctl --user disable --now app-dev.lizardbyte.app.Sunshine.service 2>/dev/null || true
