@@ -21,8 +21,10 @@ The virtual display lifecycle is tied to the client connection via Sunshine's
 
 **On client connect** (`sunshine-connect.sh` — the `do` hook):
 
-1. Reads `SUNSHINE_CLIENT_WIDTH` / `HEIGHT` (set by Sunshine) and creates a
-   `krfb-virtualmonitor` output at exactly that resolution (`Virtual-SunshineHeadless`).
+1. Reads `SUNSHINE_CLIENT_WIDTH` / `HEIGHT` / `FPS` (set by Sunshine) and creates a
+   `krfb-virtualmonitor` output at exactly that resolution (`Virtual-SunshineHeadless`),
+   registering a custom mode so the output also runs at the client's refresh rate
+   (krfb outputs default to 60 Hz; higher rates need `addCustomMode` + `mode.WxH@Hz`).
 2. Acquires an idle/sleep inhibitor so the host doesn't suspend mid-stream.
 3. Disables the physical output (`kscreen-doctor output.DP-1.disable`). KWin
    relocates all windows and the cursor to the virtual output automatically.

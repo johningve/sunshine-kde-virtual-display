@@ -104,6 +104,22 @@ for o in outs:
 fi
 log "connect: virtual ready $HEADLESS @ $RES"
 
+# --- 1b. apply the client's requested refresh rate ---------------------------
+# krfb-virtualmonitor outputs come up at a fixed 60Hz; register a custom mode at
+# the client-requested rate (kscreen-doctor expects kHz) and switch to it, so the
+# PipeWire stream isn't capped below SUNSHINE_CLIENT_FPS. Falls back to the
+# default mode if the custom mode is rejected.
+FPS="${SUNSHINE_CLIENT_FPS:-60}"
+case "$FPS" in ''|*[!0-9]*) FPS=60 ;; esac
+if [ "$FPS" -gt 60 ]; then
+    if kscreen-doctor "output.$HEADLESS.addCustomMode.${W}.${H}.$((FPS * 1000)).full" >> "$LOG" 2>&1 \
+       && kscreen-doctor "output.$HEADLESS.mode.${RES}@${FPS}" >> "$LOG" 2>&1; then
+        log "connect: virtual refresh set to ${FPS}Hz"
+    else
+        log "connect: custom ${FPS}Hz mode rejected, keeping default refresh"
+    fi
+fi
+
 # --- 2. inhibit idle/sleep --------------------------------------------------
 # Kill any inhibitor left by a prior connect that never got a disconnect, so a
 # reconnect doesn't leak a permanent sleep block.
