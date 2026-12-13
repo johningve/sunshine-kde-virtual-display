@@ -107,6 +107,15 @@ The installer:
 Then open `https://localhost:47990`, set your Sunshine credentials, and pair
 your client.
 
+### Uninstallation
+
+To reverse everything the installer did (scripts, autostart entry, config
+hooks, UFW rules, systemd unit) and restore the physical display:
+
+```bash
+bash scripts/uninstall.sh
+```
+
 ### Manual setup
 
 If you prefer to do it by hand:
